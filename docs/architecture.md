@@ -30,20 +30,21 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use route-specific React components and the shared API client with explicit loading, empty, success, and accessible error states.
+- Presentation tier decision: Implement route components in the React tier after API behavior exists. Use the shared API client and render loading, empty, success, and accessible error states.
+- Logic tier decision: Keep Express routes under `/api/` and place validation and business behavior in service functions.
+- Data tier decision: Implement Mongoose validation and stable, non-destructive seed behavior in the data tier first.
+- Activity tracking approach: Implement activity ID/reference validation and creation after the data models and team/user seed records exist.
+- Team management approach: Implement team-name validation and member handling after Mongoose team validation is established.
+- Leaderboard approach: Implement point aggregation in the service tier after activity records can be created.
+- Workout suggestions approach: Implement suggestions by matching a user's goal or recent activity after data and activity behavior are available.
 
 ## Test plan
 
 Record the commands you run and what each failure means.
 
-- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
-- API command: `npm run test:api --prefix octofit-tracker/backend`
-- Frontend command: `npm test --prefix octofit-tracker/frontend`
-- Backend build command: `npm run build --prefix octofit-tracker/backend`
-- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+- Data-tier command: `npm run test:data --prefix octofit-tracker/backend` - Failures indicate missing Mongoose field requirements or broken seed/upsert membership behavior.
+- API command: `npm run test:api --prefix octofit-tracker/backend` - Failures indicate missing route/service behavior for validation, teams, activities, leaderboard totals/ranks, or workout reasons.
+- Frontend command: `npm test --prefix octofit-tracker/frontend` - Failures indicate missing API rendering or loading, empty, success, or accessible error states.
+- Backend build command: `npm run build --prefix octofit-tracker/backend` - Failures indicate TypeScript or backend build problems.
+- Frontend build command: `npm run build --prefix octofit-tracker/frontend` - Failures indicate TypeScript or Vite production build problems.
