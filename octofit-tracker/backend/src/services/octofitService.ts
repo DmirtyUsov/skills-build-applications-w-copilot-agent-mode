@@ -54,8 +54,40 @@ export async function listTeams() {
   return Team.find().lean();
 }
 
-export async function createTeam(_input: unknown) {
-  throw Object.assign(new Error('Team validation is not implemented yet'), { status: 501 });
+export async function createTeam(input: unknown) {
+  if (!input || typeof input !== 'object') {
+    throw clientError('A valid team is required');
+  }
+
+  const team = input as { name?: unknown; mascot?: unknown; members?: unknown };
+  if (typeof team.name !== 'string' || team.name.trim() === '') {
+    throw clientError('Team name is required');
+  }
+  if (typeof team.mascot !== 'string' || team.mascot.trim() === '') {
+    throw clientError('Team mascot is required');
+  }
+
+  const members = team.members === undefined ? [] : team.members;
+  if (!Array.isArray(members)) {
+    throw clientError('Team members must be an array');
+  }
+  if (members.some((member) => typeof member !== 'string' || !mongoose.isObjectIdOrHexString(member))) {
+    throw clientError('Team members must contain valid user IDs');
+  }
+
+  const memberIds = [...new Set(members as string[])];
+  if (memberIds.length > 0) {
+    const existingMemberCount = await User.countDocuments({ _id: { $in: memberIds } });
+    if (existingMemberCount !== memberIds.length) {
+      throw clientError('One or more team members do not exist', 404);
+    }
+  }
+
+  return Team.create({
+    name: team.name.trim(),
+    mascot: team.mascot.trim(),
+    members: memberIds,
+  });
 }
 
 export async function getLeaderboard() {
