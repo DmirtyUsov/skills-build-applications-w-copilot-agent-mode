@@ -111,8 +111,33 @@ export async function getLeaderboard() {
     }));
 }
 
-export async function suggestWorkouts(_userEmail: string) {
-  return Workout.find().limit(1).lean();
+export async function suggestWorkouts(userEmail: string) {
+  const user = await User.findOne({ email: decodeURIComponent(userEmail) }).lean();
+  if (!user) {
+    throw clientError('User not found', 404);
+  }
+
+  const recentActivity = await Activity.findOne({ user: user._id })
+    .sort({ occurredAt: -1 })
+    .lean();
+
+  const recentFocus = recentActivity?.type === 'run'
+    ? 'endurance'
+    : typeof recentActivity?.type === 'string'
+      ? recentActivity.type
+      : undefined;
+  const focus = recentFocus ?? user.fitnessGoal;
+
+  const workout = await Workout.findOne({ focus }).lean();
+  if (!workout) {
+    return [];
+  }
+
+  const reason = recentActivity
+    ? `Matches your ${focus} goal and recent ${recentActivity.type} activity`
+    : `Matches your ${focus} goal`;
+
+  return [{ ...workout, reason }];
 }
 
 export { User };
